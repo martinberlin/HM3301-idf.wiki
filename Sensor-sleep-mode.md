@@ -21,3 +21,53 @@ Thinking about possibilities on how to solve this I had two ideas:
 
 Soon I will add here some extra measurements of the I2C port / SET pin to show some more evidence.
 But unless there is any feasible solution the only one is to take property of the 3.3V Groove power pin and just toggle it off after the readings. A hardware reset is always the best possible reset if the provided options do not work.
+
+### The solution
+
+For this gpio "hold" to work and to be released we need to implement this in our code.
+Initial GPIO setup:
+
+```C
+// Important: SET pin on low put's sensor to sleep
+// If you don't do this it will keep consuming after reading values
+#define HM3301_SET_GPIO GPIO_NUM_48
+
+void app_main() {
+  gpio_set_direction(HM3301_SET_GPIO, GPIO_MODE_OUTPUT);
+  gpio_set_level(HM3301_SET_GPIO, 1);
+
+  // READ values per I2C
+  // RESET and initialize HM3301
+    uint8_t sensor_data[30];
+
+    if (sensor.init(&dev, I2C_NUM_0, (gpio_num_t) CONFIG_SDA_GPIO, (gpio_num_t)CONFIG_SCL_GPIO) != ESP_OK)
+    { 
+        ESP_LOGE(TAG, "Could not init device descriptor.");
+        while (1) { vTaskDelay(1); }
+    } else {
+        // Let the particle sensor and fan start
+        vTaskDelay(1500 / portTICK_PERIOD_MS);
+        sensor.read_sensor_value(&dev, sensor_data);
+        ESP_LOGI(TAG, "Dust sensor initialized");
+        // Debug RAW buffer to check that data is coming fine
+        ESP_LOG_BUFFER_HEX("RAW HEX", sensor_data, 29);
+    }
+  // Go to sleep:
+  gpio_set_level(HM3301_SET_GPIO, 0);
+  // HOLD IO low in deepsleep
+  gpio_hold_en(HM3301_SET_GPIO);
+  gpio_deep_sleep_hold_en();
+}
+```
+
+From Espressif documentation on GPIO & RTC:
+
+> The state of digital gpio cannot be held during Deep-sleep, and it will resume the hold function when the chip wakes up from Deep-sleep. If the digital gpio also needs to be held during Deep-sleep, gpio_deep_sleep_hold_en should also be called. Power down or call **gpio_hold_dis** will disable this function.
+
+But remember that deepsleep is NOT poweroff!
+If you wake up the HM3301_SET_GPIO is still going to be hold in LOW state. And won't even react when you try to switch state!
+The solution is to add that also before setting the pin to HIGH state again
+
+```C
+gpio_hold_dis(HM3301_SET_GPIO);
+```
