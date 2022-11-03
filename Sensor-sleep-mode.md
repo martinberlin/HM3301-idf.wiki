@@ -8,7 +8,7 @@ Reading the [Seeed HM3301 product description](https://wiki.seeedstudio.com/Grov
 I understand then that there is no way to send an I2C command to send the device to sleep. You need to connect a third wire if you want to use this with batteries and make a low consumption sensor.
 When this device is powered on it has a fan so there is a small buzzing sound if you put your ear close and we definitively do not want to hear that when our device sleeps.
 
-### Using the sleep mode issues
+### SLEEP mode issues
 
 It's possible then to connect this SET pin to any ESP32 output GPIO and set it to low and "hold it" while deepsleep to keep the HM330x sleeping also. But there is a problem:
 On wake up, I2C works strange, many times the readings go nuts and you will get crazy numbers if you show them.
