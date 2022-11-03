@@ -71,3 +71,9 @@ The solution is to add that also before setting the pin to HIGH state again
 ```C
 gpio_hold_dis(HM3301_SET_GPIO);
 ```
+
+### I2C sniffing
+
+![Pulseview take 1 200Khz sample](https://user-images.githubusercontent.com/2692928/199679148-9960cf3b-6e6e-4846-8fff-a670bffcd197.png)
+
+
