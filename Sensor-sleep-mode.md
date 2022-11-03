@@ -60,7 +60,7 @@ void app_main() {
 }
 ```
 
-From Espressif documentation on GPIO & RTC:
+From [Espressif documentation on GPIO & RTC](https://docs.espressif.com/projects/esp-idf/en/latest/esp32/api-reference/peripherals/gpio.html):
 
 > The state of digital gpio cannot be held during Deep-sleep, and it will resume the hold function when the chip wakes up from Deep-sleep. If the digital gpio also needs to be held during Deep-sleep, gpio_deep_sleep_hold_en should also be called. Power down or call **gpio_hold_dis** will disable this function.
 
