@@ -64,8 +64,8 @@ From [Espressif documentation on GPIO & RTC](https://docs.espressif.com/projects
 
 > The state of digital gpio cannot be held during Deep-sleep, and it will resume the hold function when the chip wakes up from Deep-sleep. If the digital gpio also needs to be held during Deep-sleep, gpio_deep_sleep_hold_en should also be called. Power down or call **gpio_hold_dis** will disable this function.
 
-But remember that deepsleep is NOT poweroff!
-If you wake up the HM3301_SET_GPIO is still going to be hold in LOW state. And won't even react when you try to switch state!
+But remember that deep-sleep is **not power down!**
+If you wake up the HM3301_SET_GPIO is still going to be hold in LOW state after deep-sleep. And won't even react when you try to switch state!
 The solution is to add that also before setting the pin to HIGH state again
 
 ```C
